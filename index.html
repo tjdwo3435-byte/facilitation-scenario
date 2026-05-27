@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퍼실리테이션 운영 시나리오</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #e0ddd6;
+    --text-primary: #1a1a1a;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --accent: #2c2c2c;
+    --tag-burnout: #d4691e;
+    --tag-exec: #1e5c8a;
+    --tag-new: #2e7d4f;
+    --tag-all: #5a3e8a;
+    --time-bg: #1a1a1a;
+    --time-text: #ffffff;
+    --warn-bg: #fff8e1;
+    --warn-border: #f0c040;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  .doc-header {
+    background: var(--accent);
+    color: white;
+    padding: 48px 60px 40px;
+  }
+  .doc-header .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 12px;
+  }
+  .doc-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  .meta-row {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    font-size: 12px;
+    color: #ccc;
+  }
+  .meta-item strong {
+    color: white;
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  /* STEP CARD */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    min-width: 36px;
+  }
+  .step-title {
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .time-badge {
+    background: var(--time-bg);
+    color: var(--time-text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .tool-badge {
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .step-body {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .section-text {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .steps-list {
+    counter-reset: step-counter;
+    list-style: none;
+  }
+  .steps-list li {
+    counter-increment: step-counter;
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    align-items: flex-start;
+  }
+  .steps-list li::before {
+    content: counter(step-counter);
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+  }
+  .tag-burnout { background: #fdf0e8; color: var(--tag-burnout); border: 1px solid #f0c8a0; }
+  .tag-exec    { background: #e8f0f8; color: var(--tag-exec);    border: 1px solid #a0c0e0; }
+  .tag-new     { background: #e8f5ee; color: var(--tag-new);     border: 1px solid #a0d0b4; }
+
+  .warn-box {
+    background: var(--warn-bg);
+    border-left: 3px solid var(--warn-border);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+    color: #7a5c00;
+    line-height: 1.7;
+  }
+  .warn-box strong { color: #5a4000; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #f0ede8;
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .keyword-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .keyword-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    text-align: center;
+  }
+  .keyword-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .keyword-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .keyword-target { font-size: 11px; color: var(--text-muted); }
+  .keyword-card.burnout { border-top: 3px solid var(--tag-burnout); }
+  .keyword-card.exec    { border-top: 3px solid var(--tag-exec); }
+  .keyword-card.new     { border-top: 3px solid var(--tag-new); }
+
+  .timeline-summary {
+    background: var(--accent);
+    color: white;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .tls-header {
+    padding: 16px 24px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #aaa;
+    border-bottom: 1px solid #333;
+  }
+  .tls-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 24px;
+    border-bottom: 1px solid #2e2e2e;
+    gap: 16px;
+  }
+  .tls-row:last-child { border-bottom: none; }
+  .tls-time { font-size: 11px; font-weight: 700; color: #888; min-width: 64px; }
+  .tls-name { font-size: 13px; flex: 1; }
+  .tls-dur  { font-size: 11px; color: #888; }
+
+  @media (max-width: 640px) {
+    .doc-header { padding: 32px 24px; }
+    .content { padding: 32px 20px; }
+    .step-header { padding: 16px 20px; }
+    .step-body { padding: 20px; }
+    .keyword-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="label">Facilitation Script · B형 운영 가이드</div>
+  <h1>인사팀 원데이 워크숍 설계 세션<br>퍼실리테이션 시나리오</h1>
+  <div class="meta-row">
+    <div class="meta-item"><strong>총 시간</strong>30분</div>
+    <div class="meta-item"><strong>참여 인원</strong>10명 (3·3·4명, 3개 조)</div>
+    <div class="meta-item"><strong>최종 산출물</strong>대상별 워크숍 원칙 3개 + 활동 아이디어</div>
+    <div class="meta-item"><strong>진행 형태</strong>전체 → 개인 → 조별 → 전체</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="timeline-summary">
+    <div class="tls-header">전체 타임라인</div>
+    <div class="tls-row"><span class="tls-time">00–03분</span><span class="tls-name">입장 · 조 편성</span><span class="tls-dur">3분</span></div>
+    <div class="tls-row"><span class="tls-time">03–05분</span><span class="tls-name">아이스브레이킹</span><span class="tls-dur">2분</span></div>
+    <div class="tls-row"><span class="tls-time">05–07분</span><span class="tls-name">목표 및 흐름 공유</span><span class="tls-dur">2분</span></div>
+    <div class="tls-row"><span class="tls-time">07–13분</span><span class="tls-name">발산 — 역브레인스토밍</span><span class="tls-dur">6분</span></div>
+    <div class="tls-row"><span class="tls-time">13–15분</span><span class="tls-name">포스트잇 분류 · 조 전달</span><span class="tls-dur">2분</span></div>
+    <div class="tls-row"><span class="tls-time">15–22분</span><span class="tls-name">수렴 — 친화도법 + 원칙 도출</span><span class="tls-dur">7분</span></div>
+    <div class="tls-row"><span class="tls-time">22–27분</span><span class="tls-name">발산 — 마인드맵</span><span class="tls-dur">5분</span></div>
+    <div class="tls-row"><span class="tls-time">27–30분</span><span class="tls-name">전체 공유 · 클로징</span><span class="tls-dur">3분</span></div>
+  </div>
+
+  <!-- STEP 01 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 01</span>
+      <span class="step-title">입장 · 조 편성</span>
+      <span class="tool-badge">키워드 선택</span>
+      <span class="time-badge">3분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">참여자가 입장하자마자 본능적으로 키워드를 선택하게 하여 자연스럽게 조를 배정한다. 배정 과정 자체가 가벼운 몰입의 시작점이 된다.</div>
+      </div>
+      <div>
+        <div class="section-label">조별 키워드</div>
+        <div class="keyword-grid">
+          <div class="keyword-card burnout">
+            <span class="keyword-icon">🔋</span>
+            <div class="keyword-name">보조배터리</div>
+            <div class="keyword-target">→ 번아웃 조</div>
+          </div>
+          <div class="keyword-card exec">
+            <span class="keyword-icon">🖊️</span>
+            <div class="keyword-name">만년필</div>
+            <div class="keyword-target">→ 임원진 조</div>
+          </div>
+          <div class="keyword-card new">
+            <span class="keyword-icon">🎧</span>
+            <div class="keyword-name">에어팟</div>
+            <div class="keyword-target">→ 신입사원 조</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <ul class="steps-list">
+          <li>입구에 세 가지 키워드 카드(또는 물건 이미지)를 나란히 배치해둔다.</li>
+          <li>참여자 입장 시 안내 멘트 제공: <em>"지금 이 순간 내 상태나 성향과 가장 가까운 물건을 하나 고르세요."</em></li>
+          <li>고른 키워드 자리(테이블)로 이동해 앉는다. 별도 설명 없이 선택하게 한다.</li>
+          <li>조 인원 불균형 시 진행자가 자연스럽게 조율한다.</li>
+        </ul>
+      </div>
+      <div class="warn-box">
+        <strong>주의 —</strong> 키워드의 의미를 사전에 설명하지 않는다. 본능적 선택이 핵심이며, 나중에 "왜 이걸 골랐을까"라는 자기 인식이 세션 몰입도를 높인다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 02 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 02</span>
+      <span class="step-title">아이스브레이킹</span>
+      <span class="tool-badge">전체 진행</span>
+      <span class="time-badge">2분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">신체 접촉 없이 가볍게 긴장을 풀고 공간의 에너지를 올린다. 낯선 자리에 앉은 직후라 빠르게 분위기를 열어주는 역할을 한다.</div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <ul class="steps-list">
+          <li>진행자 안내: <em>"옆 사람과 눈을 마주치고 가볍게 인사해 주세요."</em></li>
+          <li>진행자 안내: <em>"자리에서 크게 기지개 한 번 켜겠습니다. 다 같이."</em></li>
+          <li>진행자 안내: <em>"오늘 30분, 같이 잘 해봅시다. 다 같이 화이팅!"</em></li>
+        </ul>
+      </div>
+      <div class="warn-box">
+        <strong>주의 —</strong> 2분을 넘기지 않는다. 분위기를 여는 것이 목적이지 프로그램이 아니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 03 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 03</span>
+      <span class="step-title">목표 및 흐름 공유</span>
+      <span class="tool-badge">전체 진행</span>
+      <span class="time-badge">2분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">오늘 세션에서 무엇을 만들어야 하는지, 어떤 순서로 진행되는지를 전원이 동일하게 인식하도록 한다. 대상은 이 단계에서 공개하지 않는다.</div>
+      </div>
+      <div>
+        <div class="section-label">공유할 핵심 내용</div>
+        <table class="data-table">
+          <tr><th>항목</th><th>내용</th></tr>
+          <tr><td>오늘의 목표</td><td>각 대상에 맞는 워크숍 원칙 3가지와 활동 아이디어를 도출한다</td></tr>
+          <tr><td>산출물</td><td>대상별 ① 워크숍 원칙 3가지 ② 활동 아이디어 목록</td></tr>
+          <tr><td>진행 흐름</td><td>발산(개인) → 분류 → 수렴(조별) → 발산(조별) → 공유</td></tr>
+          <tr><td>대상 공개 시점</td><td>첫 번째 발산 이후 → 선입견 없는 아이디어를 위해 의도적으로 미공개</td></tr>
+        </table>
+      </div>
+      <div class="warn-box">
+        <strong>핵심 —</strong> 대상을 먼저 공개하면 발산 아이디어가 특정 대상에게 편중된다. 대상 미공개는 설계 의도이므로 반드시 지킨다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 04 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 04</span>
+      <span class="step-title">발산 — 역브레인스토밍</span>
+      <span class="tool-badge">개인 작업</span>
+      <span class="time-badge">6분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">좋은 워크숍을 바로 생각하기보다 "최악의 워크숍"을 먼저 떠올려 심리적 저항을 낮추고 더 솔직한 아이디어를 끌어낸다. 세 대상 모두에 대해 개인이 독립적으로 작성한다.</div>
+      </div>
+      <div>
+        <div class="section-label">핵심 질문</div>
+        <div class="section-text" style="font-size:15px;font-weight:600;color:var(--text-primary);">"이 대상에게 최악의 워크숍 장면은 무엇인가?"</div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <table class="data-table">
+          <tr><th>라운드</th><th>대상</th><th>시간</th><th>안내</th></tr>
+          <tr><td>1라운드</td><td><span class="tag tag-new">신입사원</span></td><td>2분</td><td>포스트잇 1장 = 아이디어 1개. 최대한 많이, 판단 없이 작성</td></tr>
+          <tr><td>2라운드</td><td><span class="tag tag-burnout">번아웃</span></td><td>2분</td><td>동일. 황당하거나 극단적일수록 좋음</td></tr>
+          <tr><td>3라운드</td><td><span class="tag tag-exec">임원진</span></td><td>2분</td><td>동일. 양보다 구체성도 환영</td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="section-label">포스트잇 색상 구분 (권장)</div>
+        <table class="data-table">
+          <tr><th>색상</th><th>대상</th></tr>
+          <tr><td>노랑</td><td>신입사원</td></tr>
+          <tr><td>파랑 또는 초록</td><td>번아웃</td></tr>
+          <tr><td>분홍 또는 주황</td><td>임원진</td></tr>
+        </table>
+      </div>
+      <div class="warn-box">
+        <strong>주의 —</strong> 비판과 토론 금지. 옆 사람 아이디어를 보는 것은 괜찮으나 이 단계는 개인 작업이다. 타이머가 끝나면 즉시 다음 라운드로 넘어간다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 05 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 05</span>
+      <span class="step-title">포스트잇 분류 · 조 전달</span>
+      <span class="tool-badge">진행자 주도</span>
+      <span class="time-badge">2분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">개인이 작성한 포스트잇을 대상별로 분류해 해당 조에 전달한다. 이 시점에 조별 담당 대상을 공개한다.</div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <ul class="steps-list">
+          <li>진행자가 조별 키워드와 담당 대상을 동시에 공개한다.<br><em>보조배터리 조 → 번아웃 / 만년필 조 → 임원진 / 에어팟 조 → 신입사원</em></li>
+          <li>참여자가 자신의 포스트잇을 색상 기준으로 분류해 해당 대상 구역(또는 봉투)에 넣는다.</li>
+          <li>진행자가 각 조 테이블로 빠르게 전달한다.</li>
+        </ul>
+      </div>
+      <div class="warn-box">
+        <strong>준비 사항 —</strong> 사전에 테이블별로 전지 또는 빈 봉투를 대상 이름과 함께 준비해두면 전달 속도가 빠르다. 2분을 초과하지 않도록 진행자가 속도를 주도한다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 06 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 06</span>
+      <span class="step-title">수렴 — 친화도법 + 원칙 도출</span>
+      <span class="tool-badge">조별 작업</span>
+      <span class="time-badge">7분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">최악의 장면들을 묶어 핵심 방해요인을 찾고, 곧바로 긍정형 워크숍 원칙으로 전환한다. 뒤집기를 별도 단계로 분리하지 않고 묶음 이름 작성 시점에 통합 처리한다.</div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <ul class="steps-list">
+          <li>받은 포스트잇을 전지에 펼쳐 붙인다.</li>
+          <li>비슷한 이유나 패턴끼리 묶는다. (묶음 수 제한 없음)</li>
+          <li>각 묶음에 이름을 붙일 때 <strong>긍정형 문장</strong>으로 작성한다.<br>예: "강제 참여" → <em>"자발적으로 선택할 수 있어야 한다"</em><br>예: "평가받는 느낌" → <em>"결과 없이 편하게 나눌 수 있어야 한다"</em></li>
+          <li>도출된 묶음 중 가장 중요한 것 3개를 골라 <strong>워크숍 원칙 3가지</strong>로 확정한다.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">원칙 작성 기준</div>
+        <table class="data-table">
+          <tr><th>나쁜 표현 (부정형)</th><th>좋은 표현 (긍정형 원칙)</th></tr>
+          <tr><td>억지로 하면 안 된다</td><td>참여 강도를 스스로 조절할 수 있어야 한다</td></tr>
+          <tr><td>에너지 소모가 심하다</td><td>회복할 여백이 설계 안에 있어야 한다</td></tr>
+          <tr><td>서로 모르는데 깊은 대화 강요</td><td>가벼운 접점부터 자연스럽게 시작해야 한다</td></tr>
+        </table>
+      </div>
+      <div class="warn-box">
+        <strong>핵심 —</strong> 묶음 이름을 긍정형으로 작성하는 것이 이 단계의 핵심 조작이다. "이러지 말아야 한다"를 "이래야 한다"로 바꾸는 순간 원칙이 완성된다. 별도 뒤집기 시간 불필요.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 07 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 07</span>
+      <span class="step-title">발산 — 마인드맵</span>
+      <span class="tool-badge">조별 작업</span>
+      <span class="time-badge">5분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">도출된 워크숍 원칙 3가지를 기준으로 활동 아이디어를 최대한 많이 펼친다. 원칙을 얼마나 충족하는지에 따라 아이디어의 우선순위가 자연스럽게 드러난다.</div>
+      </div>
+      <div>
+        <div class="section-label">마인드맵 구조</div>
+        <div class="section-text">전지 중앙에 원칙 3개를 노드로 배치한다. 각 활동 아이디어를 적고, 해당 아이디어가 어떤 원칙과 연결되는지 선으로 잇는다.<br><br>
+        <strong>원칙 1개와 연결</strong> → 참고 후보<br>
+        <strong>원칙 2개와 연결</strong> → 유력 후보<br>
+        <strong>원칙 3개 모두 연결</strong> → 핵심 활동 후보 (별도 표시)</div>
+      </div>
+      <div>
+        <div class="section-label">진행 방법</div>
+        <ul class="steps-list">
+          <li>전지 중앙에 원칙 3가지를 원형으로 배치한다.</li>
+          <li>식사·메인활동·소통 각 영역별로 아이디어를 자유롭게 쏟아낸다.</li>
+          <li>각 아이디어에서 해당하는 원칙으로 선을 긋는다.</li>
+          <li>3개 원칙과 모두 연결된 아이디어에 별표(★) 표시한다.</li>
+        </ul>
+      </div>
+      <div class="warn-box">
+        <strong>주의 —</strong> 이 단계는 최종 결정이 아닌 발산이다. 별표가 없는 아이디어도 기록으로 남긴다. 양을 우선하고 판단은 다음 단계로 미룬다.
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 08 -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">STEP 08</span>
+      <span class="step-title">전체 공유 · 클로징</span>
+      <span class="tool-badge">전체 진행</span>
+      <span class="time-badge">3분</span>
+    </div>
+    <div class="step-body">
+      <div>
+        <div class="section-label">목적</div>
+        <div class="section-text">각 조의 원칙 3가지와 핵심 활동 후보를 전체와 공유한다. 세션을 마무리하고 이후 실질적 기획 단계로 연결되는 다리 역할을 한다.</div>
+      </div>
+      <div>
+        <div class="section-label">발표 형식</div>
+        <div class="section-text">
+          조당 약 1분. 아래 형식으로 발표한다.<br><br>
+          <em>"우리 조의 대상은 <strong>[대상]</strong>입니다.<br>
+          우리가 도출한 워크숍 원칙 3가지는 <strong>[원칙1 / 원칙2 / 원칙3]</strong>이고,<br>
+          이를 가장 잘 충족하는 활동 후보는 <strong>[활동]</strong>입니다."</em>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">진행자 클로징 멘트</div>
+        <div class="section-text">
+          <em>"오늘 30분 동안 각 대상에게 필요한 워크숍의 기준을 만들었습니다.<br>
+          이 원칙과 아이디어가 다음 실질적인 기획의 재료가 됩니다. 수고하셨습니다."</em>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">세션 이후 활용</div>
+        <div class="section-text">이번 세션에서 나온 원칙 3가지와 활동 아이디어 목록은 다음 단계인 예산·장소·시간대를 고려한 실질적 기획안 작성의 입력값으로 사용된다.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATERIALS -->
+  <div class="step-card">
+    <div class="step-header">
+      <span class="step-num">PREP</span>
+      <span class="step-title">준비물 체크리스트</span>
+      <span class="time-badge">사전 준비</span>
+    </div>
+    <div class="step-body">
+      <table class="data-table">
+        <tr><th>항목</th><th>수량</th><th>용도</th></tr>
+        <tr><td>조별 키워드 카드 (보조배터리·만년필·에어팟)</td><td>각 1세트</td><td>입장 시 조 편성</td></tr>
+        <tr><td>포스트잇 (색상 3종)</td><td>인당 20장+</td><td>역브레인스토밍</td></tr>
+        <tr><td>전지</td><td>조당 2장</td><td>친화도법 + 마인드맵</td></tr>
+        <tr><td>마커 (굵은 것)</td><td>조당 4개</td><td>전지 작성용</td></tr>
+        <tr><td>타이머</td><td>1개</td><td>각 단계 시간 관리</td></tr>
+        <tr><td>대상별 봉투 또는 구역 표시</td><td>3개</td><td>포스트잇 분류·전달</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
